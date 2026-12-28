@@ -11,18 +11,26 @@ load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 
 def _database_url() -> str:
-    # A local SQLite default keeps a fresh checkout runnable. Deployments should
-    # set DATABASE_URL to the Neon PostgreSQL connection string.
-    return os.getenv("DATABASE_URL", "sqlite:///./trafficwatch.db")
+    environment = os.getenv("ENVIRONMENT", "development").lower()
+    configured = os.getenv("DATABASE_URL")
+    if configured:
+        return configured
+    if environment in {"production", "staging"}:
+        raise RuntimeError("DATABASE_URL is required in production and staging")
+    return "sqlite:///./trafficwatch.db"
 
 
 def create_database_engine() -> Engine:
     url = _database_url()
-    kwargs = {"pool_pre_ping": True}
+    kwargs = {"pool_pre_ping": True, "pool_recycle": 300}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
-    elif url.startswith("postgresql://"):
-        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+    else:
+        if url.startswith("postgres://"):
+            url = url.replace("postgres://", "postgresql+psycopg://", 1)
+        elif url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+        kwargs.update(pool_size=5, max_overflow=5)
     return create_engine(url, **kwargs)
 
 

@@ -7,7 +7,7 @@ import type { Report } from "../services/api";
 setWorkerUrl(workerUrl);
 
 type Props = { reports: Report[]; loading: boolean; error: boolean; selectingLocation: boolean; userLocation: { latitude: number; longitude: number } | null; onSelectReport: (report: Report) => void; onPickLocation: (latitude: number, longitude: number) => void; mapRef: React.MutableRefObject<Map | null> };
-const categoryColor = ["match", ["get", "category"], "accident", "#c75e49", "congestion", "#d08b39", "closure", "#7466a4", "signal", "#397aa5", "hazard", "#bd8c30", "wrong_way", "#c75e49", "dangerous_driving", "#ba5048", "enforcement_awareness", "#747c7b", "#36764c"] as const;
+const categoryColor = ["match", ["get", "category"], "accident", "#c75e49", "congestion", "#d08b39", "closure", "#7466a4", "signal", "#397aa5", "hazard", "#bd8c30", "wrong_way", "#c75e49", "dangerous_driving", "#ba5048", "enforcement_awareness", "#5266a8", "#36764c"] as const;
 
 export default function TrafficMap({ reports, loading, error, selectingLocation, userLocation, onSelectReport, onPickLocation, mapRef }: Props) {
   const container = useRef<HTMLDivElement>(null);
@@ -27,7 +27,7 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
       map.addLayer({ id: "report-clusters", type: "circle", source: "community-reports", filter: ["has", "point_count"], paint: { "circle-color": "#266441", "circle-radius": ["step", ["get", "point_count"], 18, 10, 23, 30, 28], "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
       map.addLayer({ id: "report-cluster-count", type: "symbol", source: "community-reports", filter: ["has", "point_count"], layout: { "text-field": "{point_count_abbreviated}", "text-size": 11 }, paint: { "text-color": "#fff" } });
       map.addLayer({ id: "report-points", type: "circle", source: "community-reports", filter: ["!has", "point_count"], paint: { "circle-color": categoryColor as unknown as string, "circle-radius": 9, "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
-      map.addLayer({ id: "report-icons", type: "symbol", source: "community-reports", filter: ["!has", "point_count"], layout: { "text-field": ["match", ["get", "category"], "accident", "!", "congestion", "≋", "closure", "×", "signal", "●", "hazard", "▲", "wrong_way", "↯", "dangerous_driving", "!", "enforcement_awareness", "i", "•"], "text-size": 10 }, paint: { "text-color": "#fff" } });
+      map.addLayer({ id: "report-icons", type: "symbol", source: "community-reports", filter: ["!has", "point_count"], layout: { "text-field": ["match", ["get", "category"], "accident", "!", "congestion", "≋", "closure", "×", "signal", "●", "hazard", "▲", "wrong_way", "↯", "dangerous_driving", "!", "enforcement_awareness", "P", "•"], "text-size": 10 }, paint: { "text-color": "#fff" } });
       map.addSource("user-location", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       map.addLayer({ id: "user-location-dot", type: "circle", source: "user-location", paint: { "circle-radius": 7, "circle-color": "#3679c9", "circle-stroke-color": "#fff", "circle-stroke-width": 3 } });
       setMapError(false);

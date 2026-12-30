@@ -44,12 +44,13 @@ describe("TrafficWatch interface", () => {
     const user = userEvent.setup();
     render(<App/>);
     await screen.findByText("Nearby activity");
-    await user.click(screen.getByRole("link", { name: /Report an issue/i }));
-    await screen.findByRole("dialog", { name: "What’s happening on the road?" });
-    const textarea = screen.getByPlaceholderText("Describe what you saw and where…");
+    await user.click(screen.getByRole("link", { name: /Report police sighting/i }));
+    await screen.findByRole("dialog", { name: "Report a police sighting" });
+    const textarea = screen.getByPlaceholderText("Describe what you saw and the general area…");
     await user.type(textarea, "Traffic building beside the station");
     await user.click(screen.getByRole("button", { name: /Submit community report/i }));
     await waitFor(() => expect(api.createReport).toHaveBeenCalled());
+    expect(api.createReport.mock.calls[0][0].category).toBe("enforcement_awareness");
     expect(screen.getByText(/Report submitted/).textContent).toContain("Report submitted");
   });
 
@@ -57,10 +58,11 @@ describe("TrafficWatch interface", () => {
     const user = userEvent.setup();
     render(<App/>);
     await screen.findByText("Nearby activity");
-    await user.click(screen.getByRole("link", { name: /Report an issue/i }));
+    await user.click(screen.getByRole("link", { name: /Report police sighting/i }));
     await user.click(screen.getByRole("button", { name: "⌖ Pick on map" }));
     await user.click(await screen.findByRole("button", { name: "Choose map point" }));
     expect(await screen.findByText("19.12345, 72.98765")).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Report a police sighting" })).toBeTruthy();
   });
 
   it("shows an API error if report submission fails", async () => {
@@ -68,8 +70,8 @@ describe("TrafficWatch interface", () => {
     api.createReport.mockRejectedValueOnce(new Error("Submission rate limit reached"));
     render(<App/>);
     await screen.findByText("Nearby activity");
-    await user.click(screen.getByRole("link", { name: /Report an issue/i }));
-    await user.type(screen.getByPlaceholderText("Describe what you saw and where…"), "This is long enough for validation");
+    await user.click(screen.getByRole("link", { name: /Report police sighting/i }));
+    await user.type(screen.getByPlaceholderText("Describe what you saw and the general area…"), "This is long enough for validation");
     await user.click(screen.getByRole("button", { name: /Submit community report/i }));
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("Submission rate limit reached");

@@ -1,11 +1,11 @@
 # TrafficWatch
 
-TrafficWatch is an independent, anonymous-first community traffic safety service for Mumbai. It combines community road reports with manually attributed public advisories. It is not a government service, emergency service, or official traffic guidance.
+TrafficWatch is an independent, anonymous-first community traffic safety service for Mumbai. Its primary workflow is reporting a police sighting on the live map as a delayed, generalized area report; it also supports community road reports and manually attributed public advisories. It is not a government service, emergency service, or official traffic guidance.
 
 ## Architecture
 
 - **Frontend:** React 19, TypeScript, Vite, React Router, MapLibre GL JS, Vitest, Testing Library.
-- **Map tiles:** OpenFreeMap Liberty vector style, backed by OpenStreetMap data. Set `VITE_MAP_STYLE_URL` to use another compatible MapLibre style. No map API key is required by the configured style.
+- **Map tiles:** Interactive MapLibre GL JS map using the OpenFreeMap Liberty vector style, backed by OpenStreetMap data. Pan, zoom, clustered report markers, category colors, and map-based report placement are enabled. Set `VITE_MAP_STYLE_URL` to use another compatible MapLibre style. No map API key is required by the configured style.
 - **API:** FastAPI, Pydantic, SQLAlchemy 2.x, psycopg, Alembic.
 - **Database:** SQLite for local development; PostgreSQL for staging and production. Production refuses to start without `DATABASE_URL`.
 - **Images:** JPEG, PNG, and WebP up to 4 MB. Images are decoded, metadata is removed, and the cleaned bytes are stored in PostgreSQL.
@@ -86,7 +86,7 @@ Every report is assigned a category expiry. Expired reports stop appearing publi
 
 - Anonymous cookies are random, HttpOnly, SameSite Lax, Secure in production, expire after 90 days, and rotate every 30 days. Only SHA-256 token digests are stored.
 - Clearing browser data or switching devices can lose access to an anonymous contribution history. No name, phone, email, or password is required.
-- Public report locations are limited to the Mumbai region. Enforcement-awareness reports are coarsened to about kilometre scale, hidden until an admin approves them, and remain delayed for at least one hour after submission. They expire after 12 hours. Descriptions and images are also held until moderation approval.
+- Public report locations are limited to the Mumbai region. Police-sighting reports are coarsened to about kilometre scale, hidden until an admin approves them, and remain delayed for at least one hour after submission. They expire after 12 hours. Descriptions and images are also held until moderation approval. This keeps the feature focused on delayed road-safety awareness rather than real-time officer tracking.
 - Report images are limited by MIME, file signature, decoded format, pixel count, and size. EXIF and image metadata are removed before storage. Avoid uploading faces, number plates, or personal information.
 - The API restricts CORS, rejects untrusted `Origin` headers for write requests, uses parameterized SQLAlchemy queries, validates request payloads, and requires an environment-configured administrator bearer token. Session cookies provide the public identity; no public login is required.
 - Admin tokens are held in page memory only and are not saved in browser storage. Use HTTPS in production.

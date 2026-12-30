@@ -15,6 +15,7 @@ export default function MapPage() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [selected, setSelected] = useState<Report | null>(null);
   const [selectingLocation, setSelectingLocation] = useState(false);
+  const [policeReport, setPoliceReport] = useState(false);
   const [location, setLocation] = useState({ latitude: 19.076, longitude: 72.8777 });
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,7 +32,8 @@ export default function MapPage() {
     fetchNearbyReports(19.076, 72.8777, 30).then(setReports).catch((error: unknown) => { setReportsError(true); setMessage(error instanceof Error ? error.message : "Reports could not load."); }).finally(() => setLoading(false));
     fetchAdvisories().then(setAdvisories).catch(() => setAdvisories([]));
   }, []);
-  const showForm = searchParams.get("report") === "1";
+  const showForm = searchParams.get("report") === "1" || searchParams.get("report") === "police";
+  const initialCategory: ReportCategory = searchParams.get("report") === "police" || policeReport ? "enforcement_awareness" : "congestion";
   const visible = useMemo(() => reports.filter((r) => activeCategory === "all" || r.category === activeCategory), [reports, activeCategory]);
 
   function locate() {
@@ -47,7 +49,7 @@ export default function MapPage() {
   function chooseMapLocation(latitude: number, longitude: number) {
     setSelectingLocation(false);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
-    setLocation({ latitude, longitude }); setSearchParams({ report: "1" }, { replace: true });
+    setLocation({ latitude, longitude }); setSearchParams({ report: policeReport ? "police" : "1" }, { replace: true });
   }
 
   async function submitReport(data: { category: ReportCategory; description: string; latitude: number; longitude: number; photo?: File }) {
@@ -79,7 +81,7 @@ export default function MapPage() {
       <div className="advisory-block"><div className="report-list-head"><b>Official advisories</b><span className="official-tag">OFFICIAL</span></div>{advisories.length ? advisories.slice(0, 3).map((item) => <article className="advisory-card" key={item.id}><b>{item.title}</b><small>{item.area} · {new Date(item.published_at).toLocaleDateString("en-IN")}</small><p>{item.description}</p>{item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer">View source ↗</a>}</article>) : <p className="no-advisories">No active official advisories have been published.</p>}</div>
       <div className="safety-note"><span>✦</span><p><b>Built for safer streets.</b><br/>Please don’t use TrafficWatch while driving. Use official channels for emergencies.</p></div></aside></section>
     {selected && <div className="detail-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><article className="report-detail" role="dialog" aria-label="Report details"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Close report details">×</button><div className="popover-category">{categories.find((cat) => cat.id === selected.category)?.label}<span className={`badge ${selected.status}`}>{selected.status}</span></div><p>{selected.description}</p><small>{new Date(selected.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · Community report</small>{selected.media?.map((media) => <img className="report-photo" src={`${import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1"}${media}`} key={media} alt="Community report attachment"/>)}<div className="verify-actions"><button onClick={() => void vote(selected, "confirm")}>✓ Confirm · {selected.confirms}</button><button onClick={() => void vote(selected, "inaccurate")}>! Inaccurate · {selected.disputes}</button><button onClick={() => void flag(selected)}>⚑ Flag</button></div></article></div>}
-    {showForm && <ReportDialog location={location} onClose={() => setSearchParams({}, { replace: true })} onSubmit={submitReport} onPick={() => { setSearchParams({}, { replace: true }); setSelectingLocation(true); }}/>}
+    {showForm && <ReportDialog key={initialCategory} location={location} initialCategory={initialCategory} onClose={() => { setPoliceReport(false); setSearchParams({}, { replace: true }); }} onSubmit={submitReport} onPick={(category) => { setPoliceReport(category === "enforcement_awareness"); setSearchParams({}, { replace: true }); setSelectingLocation(true); }} />}
     {message && <div className="toast" role="status"><span>{message}</span><button onClick={() => setMessage("")}>×</button></div>}
   </>;
 }

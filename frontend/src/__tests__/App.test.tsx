@@ -77,12 +77,12 @@ describe("TrafficWatch interface", () => {
     expect(screen.getByRole("alert").textContent).toContain("Submission rate limit reached");
   });
 
-  it("loads anonymous contribution history", async () => {
-    const user = userEvent.setup();
+  it("keeps the public navigation focused on the map and reporting", async () => {
     render(<App/>);
-    await user.click(screen.getByRole("link", { name: "My contributions" }));
-    expect(await screen.findByText("Traffic building beside the station")).toBeTruthy();
-    expect(screen.getByText("Verification activity")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Map" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Report police sighting/i })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "My contributions" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "About & safety" })).toBeNull();
   });
 
   it("protects the admin screen behind the configured server token", async () => {

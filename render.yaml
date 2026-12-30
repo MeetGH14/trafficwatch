@@ -2,6 +2,7 @@ services:
   - type: web
     name: trafficwatch-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -12,9 +13,12 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ADMIN_API_TOKEN
-        sync: false
+        generateValue: true
       - key: CORS_ORIGINS
-        value: https://trafficwatch-web.onrender.com
+        fromService:
+          name: trafficwatch-web
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
 
   - type: web
     name: trafficwatch-web
@@ -24,9 +28,12 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
-        value: https://trafficwatch-api.onrender.com/api/v1
+        fromService:
+          name: trafficwatch-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
       - key: VITE_MAP_STYLE_URL
-        value: https://tiles.openfreemap.org/styles/liberty
+        value: https://tiles.openfreemap.org/styles/positron
     routes:
       - type: rewrite
         source: /*

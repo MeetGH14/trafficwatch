@@ -18,7 +18,7 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
 
   useEffect(() => {
     if (!container.current || mapRef.current) return;
-    const map = new Map({ container: container.current, style: import.meta.env.VITE_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty", center: [72.8777, 19.076], zoom: 10, minZoom: 8, maxZoom: 18, maxBounds: [[72.48, 18.55], [73.5, 19.8]], attributionControl: { compact: true } });
+    const map = new Map({ container: container.current, style: import.meta.env.VITE_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/positron", center: [72.8777, 19.076], zoom: 10, minZoom: 8, maxZoom: 18, maxBounds: [[72.48, 18.55], [73.5, 19.8]], attributionControl: { compact: true } });
     mapRef.current = map;
     map.addControl(new NavigationControl({ showCompass: true }), "top-right");
     const addReportLayers = () => {
@@ -33,8 +33,10 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
       setMapError(false);
       setMapLoaded(true);
     };
-    map.on("style.load", addReportLayers);
-    map.on("error", () => setMapError(true));
+    let styleReady = false;
+    const loadTimeout = window.setTimeout(() => { if (!styleReady) setMapError(true); }, 15000);
+    map.on("style.load", () => { styleReady = true; window.clearTimeout(loadTimeout); addReportLayers(); });
+    map.on("error", (event) => { if (event.error) setMapError(true); });
     map.on("click", (event: MapLayerMouseEvent) => {
       if (current.current.selectingLocation) { current.current.onPickLocation(event.lngLat.lat, event.lngLat.lng); return; }
       const feature = map.queryRenderedFeatures(event.point, { layers: ["report-clusters", "report-points"] })[0];
@@ -51,7 +53,7 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
     map.on("mouseleave", "report-points", () => { map.getCanvas().style.cursor = current.current.selectingLocation ? "crosshair" : ""; });
     map.on("mouseenter", "report-clusters", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "report-clusters", () => { map.getCanvas().style.cursor = current.current.selectingLocation ? "crosshair" : ""; });
-    return () => { map.remove(); mapRef.current = null; };
+    return () => { window.clearTimeout(loadTimeout); map.remove(); mapRef.current = null; };
     // The map is initialized once; handlers read current state through the callbacks stored at creation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -76,8 +78,8 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
 
   return <div className="map-stage">
     <div ref={container} className="traffic-map" aria-label="Interactive map of Mumbai community traffic reports" />
-    {!mapLoaded && !mapError && <div className="map-loading"><span className="spinner"/><b>Loading the Mumbai map…</b><small>Map tiles are provided by OpenFreeMap.</small></div>}
-    {mapError && <div className="map-error"><b>Map tiles could not load</b><small>Check your connection, or try again in a moment.</small><button onClick={() => { setMapError(false); mapRef.current?.setStyle(import.meta.env.VITE_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty"); }}>Retry map</button></div>}
+    {!mapLoaded && !mapError && <div className="map-loading"><span className="spinner"/><b>Loading the Mumbai map…</b><small>Connecting to OpenStreetMap based map tiles.</small></div>}
+    {mapError && <div className="map-error"><b>The map could not load</b><small>Check your connection and retry. Reports are still available in the list.</small><button onClick={() => { setMapError(false); mapRef.current?.setStyle(import.meta.env.VITE_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/positron"); }}>Retry map</button></div>}
     {mapLoaded && !reports.length && !loading && !error && <div className="map-empty-state"><span>⌖</span><b>No active reports nearby</b><small>There are no recent community reports in this area.</small></div>}
     {loading && <div className="map-data-loading"><span className="spinner"/> Updating reports</div>}
     {selectingLocation && <div className="pick-location-banner">Tap the map to place your report <button onClick={() => onPickLocation(NaN, NaN)}>Cancel</button></div>}

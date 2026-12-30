@@ -5,7 +5,7 @@ TrafficWatch is an independent, anonymous-first community traffic safety service
 ## Architecture
 
 - **Frontend:** React 19, TypeScript, Vite, React Router, MapLibre GL JS, Vitest, Testing Library.
-- **Map tiles:** Interactive MapLibre GL JS map using the OpenFreeMap Liberty vector style, backed by OpenStreetMap data. Pan, zoom, clustered report markers, category colors, and map-based report placement are enabled. Set `VITE_MAP_STYLE_URL` to use another compatible MapLibre style. No map API key is required by the configured style.
+- **Map tiles:** Interactive MapLibre GL JS map using the OpenFreeMap Positron vector style, backed by OpenStreetMap data. Pan, zoom, clustered report markers, category colors, and map-based report placement are enabled. Set `VITE_MAP_STYLE_URL` to use another compatible MapLibre style. No map API key is required by the configured style.
 - **API:** FastAPI, Pydantic, SQLAlchemy 2.x, psycopg, Alembic.
 - **Database:** SQLite for local development; PostgreSQL for staging and production. Production refuses to start without `DATABASE_URL`.
 - **Images:** JPEG, PNG, and WebP up to 4 MB. Images are decoded, metadata is removed, and the cleaned bytes are stored in PostgreSQL.

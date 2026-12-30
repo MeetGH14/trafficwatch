@@ -1,4 +1,5 @@
-const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+const configuredApiUrl = (import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1").replace(/\/$/, "");
+export const API_URL = /\/api\/v1$/i.test(configuredApiUrl) ? configuredApiUrl : `${configuredApiUrl}/api/v1`;
 
 export type ReportCategory = "accident" | "congestion" | "closure" | "signal" | "hazard" | "wrong_way" | "dangerous_driving" | "safety" | "enforcement_awareness";
 export type Report = { id: string; category: ReportCategory; description: string; latitude: number; longitude: number; status: string; source: string; confirms: number; disputes: number; flags_count: number; created_at: string; expires_at: string; media?: string[] };

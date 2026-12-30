@@ -20,6 +20,10 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
     if (!container.current || mapRef.current) return;
     const map = new Map({ container: container.current, style: import.meta.env.VITE_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/positron", center: [72.8777, 19.076], zoom: 10, minZoom: 8, maxZoom: 18, maxBounds: [[72.48, 18.55], [73.5, 19.8]], attributionControl: { compact: true } });
     mapRef.current = map;
+    const resizeMap = () => map.resize();
+    const resizeObserver = new ResizeObserver(resizeMap);
+    resizeObserver.observe(container.current);
+    window.addEventListener("resize", resizeMap);
     map.addControl(new NavigationControl({ showCompass: true }), "top-right");
     const addReportLayers = () => {
       if (map.getSource("community-reports")) return;
@@ -35,7 +39,7 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
     };
     let styleReady = false;
     const loadTimeout = window.setTimeout(() => { if (!styleReady) setMapError(true); }, 15000);
-    map.on("style.load", () => { styleReady = true; window.clearTimeout(loadTimeout); addReportLayers(); });
+    map.on("style.load", () => { styleReady = true; window.clearTimeout(loadTimeout); addReportLayers(); requestAnimationFrame(resizeMap); });
     map.on("error", (event) => { if (event.error) setMapError(true); });
     map.on("click", (event: MapLayerMouseEvent) => {
       if (current.current.selectingLocation) { current.current.onPickLocation(event.lngLat.lat, event.lngLat.lng); return; }
@@ -53,7 +57,7 @@ export default function TrafficMap({ reports, loading, error, selectingLocation,
     map.on("mouseleave", "report-points", () => { map.getCanvas().style.cursor = current.current.selectingLocation ? "crosshair" : ""; });
     map.on("mouseenter", "report-clusters", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "report-clusters", () => { map.getCanvas().style.cursor = current.current.selectingLocation ? "crosshair" : ""; });
-    return () => { window.clearTimeout(loadTimeout); map.remove(); mapRef.current = null; };
+    return () => { window.clearTimeout(loadTimeout); resizeObserver.disconnect(); window.removeEventListener("resize", resizeMap); map.remove(); mapRef.current = null; };
     // The map is initialized once; handlers read current state through the callbacks stored at creation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
